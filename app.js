@@ -296,6 +296,53 @@ dateInput.addEventListener('change', async () => {
     lucide.createIcons({ root: list, attrs: { 'stroke-width': 1.5 } });
   }
   
+  // Auto-save debounce timer
+  let autoSaveTimer = null;
+
+  function triggerAutoSave() {
+    if (!$('record-date').value) return;
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(async () => {
+      // Trigger save silently
+      const date = $('record-date').value;
+      const meals = [
+        ...currentMeals.breakfast.map(m => ({...m, _meal: 'breakfast'})),
+        ...currentMeals.lunch.map(m => ({...m, _meal: 'lunch'})),
+        ...currentMeals.dinner.map(m => ({...m, _meal: 'dinner'}))
+      ];
+      
+      const record = {
+        date,
+        bmr: currentBmr,
+        exercise_kcal: parseInt($('exercise-kcal').value) || 0,
+        weight: parseFloat($('record-weight').value) || null,
+        notes: $('record-notes').value.trim(),
+        meals
+      };
+      
+      try {
+        await DataStore.saveRecord(record);
+        // Show subtle auto-save indicator (Luxury Dark Mode style)
+        showAutoSaveBadge();
+      } catch(e) {
+        console.error('Auto-save failed:', e);
+      }
+    }, 1000);
+  }
+
+  function showAutoSaveBadge() {
+    const badge = document.createElement('span');
+    badge.textContent = '✓ 已自動儲存';
+    badge.style.cssText = 'position:fixed;bottom:20px;right:20px;background:rgba(18,18,18,0.95);color:#c5a059;border:1px solid rgba(197,160,89,0.3);padding:10px 18px;border-radius:12px;font-weight:600;font-size:13px;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.6);backdrop-filter:blur(10px);white-space:nowrap;';
+    document.body.appendChild(badge);
+    setTimeout(() => {
+      badge.style.transition = 'opacity 0.5s, transform 0.5s';
+      badge.style.opacity = '0';
+      badge.style.transform = 'translateY(-10px)';
+      setTimeout(() => badge.remove(), 500);
+    }, 2000);
+  }
+
   window.addMeal = function(type) {
     const nameEl = $({ breakfast: "bf-name", lunch: "lu-name", dinner: "di-name" }[type]);
     const kcalEl = $({ breakfast: "bf-kcal", lunch: "lu-kcal", dinner: "di-kcal" }[type]);
@@ -307,6 +354,7 @@ dateInput.addEventListener('change', async () => {
     kcalEl.value = "";
     renderMeals(type);
     updateCalc();
+    triggerAutoSave(); // ← Auto-save on add
   };
   
   window.removeMeal = function(type, idx) {
