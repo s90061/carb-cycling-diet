@@ -1,0 +1,40 @@
+{
+  "bmr": 1650,
+  "weeklyPlan": {
+    "0": {
+      "carbon": "多碳",
+      "diet": "大吃大喝",
+      "exercise_desc": "10KM↑"
+    },
+    "1": {
+      "carbon": "少碳",
+      "diet": "正常飲食+",
+      "exercise_desc": "5KM+TRX"
+    },
+    "2": {
+      "carbon": "少碳",
+      "diet": "正常飲食+",
+      "exercise_desc": "5KM"
+    },
+    "3": {
+      "carbon": "無碳",
+      "diet": "輕斷食",
+      "exercise_desc": "0KM"
+    },
+    "4": {
+      "carbon": "多碳",
+      "diet": "大吃大喝",
+      "exercise_desc": "10KM↑"
+    },
+    "5": {
+      "carbon": "少碳",
+      "diet": "正常飲食+",
+      "exercise_desc": "5KM"
+    },
+    "6": {
+      "carbon": "無碳",
+      "diet": "輕斷食",
+      "exercise_desc": "0KM"
+    }
+  }
+}

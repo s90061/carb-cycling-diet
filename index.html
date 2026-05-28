@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>碳循環減肥追蹤</title>
+  <!-- 引入 Inter 字體 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+<!-- 引入 Lucide 圖示 -->
+ <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+  <!-- 氛圍背景 (用於凸顯玻璃毛玻璃效果) -->
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-container">
+    
+    <!-- 頂部導航 -->
+    <nav class="app-nav">
+      <div class="nav-brand">
+        <i data-lucide="activity" class="brand-icon"></i>
+        <span>Carb Cycling</span>
+      </div>
+      <div class="nav-links">
+        <button class="nav-btn active" data-target="view-daily">
+          <i data-lucide="calendar"></i>
+          <span>每日記錄</span>
+        </button>
+        <button class="nav-btn" data-target="view-dashboard">
+          <i data-lucide="bar-chart-2"></i>
+          <span>儀表板</span>
+        </button>
+        <button class="nav-btn" data-target="view-foods">
+          <i data-lucide="book-open"></i>
+          <span>食物庫</span>
+        </button>
+        <button class="nav-btn" data-target="view-settings">
+          <i data-lucide="settings"></i>
+          <span>設定</span>
+        </button>
+        <div style="flex-grow: 1;"></div>
+        <button class="nav-btn" id="theme-toggle-btn" title="切換明暗模式">
+          <i data-lucide="moon" id="theme-toggle-icon"></i>
+          <span>切換主題</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 內容區域 -->
+    <main class="app-content">
+
+      <!-- View: 每日記錄 -->
+      <section id="view-daily" class="view-section active">
+        <div class="header-row">
+          <div class="date-picker-wrap">
+            <input type="date" id="record-date" class="glass-input date-input">
+            <span id="weekday-badge" class="badge">週日</span>
+          </div>
+          <span id="plan-tag" class="tag tag-nc">無碳 / 輕斷食</span>
+        </div>
+
+        <div class="daily-grid">
+          <!-- 左欄：碳循環計畫與餐點 -->
+          <div class="daily-left">
+            <div class="glass-card plan-card">
+              <div class="card-title"><i data-lucide="map"></i> 本週計畫</div>
+              <div id="plan-grid" class="plan-grid"></div>
+            </div>
+
+            <div class="glass-card meals-card">
+              <div class="card-title"><i data-lucide="coffee"></i> 今日飲食</div>
+              
+              <!-- Intake Progress -->
+              <div class="intake-progress">
+                <div class="progress-info">
+                  <span>攝取進度</span>
+                  <span id="intake-progress-text">0 / 1650 kcal</span>
+                </div>
+                <div class="progress-bar-bg">
+                  <div id="intake-progress-fill" class="progress-bar-fill"></div>
+                </div>
+                <div id="intake-exceed-hint" class="exceed-hint"></div>
+              </div>
+
+              <!-- 早餐 -->
+              <div class="meal-group">
+                <div class="meal-header breakfast">早餐</div>
+                <div id="meal-breakfast" class="meal-list"></div>
+                <div class="meal-add-row">
+                  <button class="icon-btn pick-food-btn" data-meal="breakfast" title="從食物庫挑選">
+                    <i data-lucide="book-open"></i>
+                  </button>
+                  <input type="text" id="bf-name" class="glass-input meal-input" placeholder="食物名稱">
+                  <input type="number" id="bf-kcal" class="glass-input kcal-input" placeholder="kcal">
+                  <button class="icon-btn add-btn" onclick="addMeal('breakfast')"><i data-lucide="plus"></i></button>
+                </div>
+              </div>
+
+              <!-- 午餐 -->
+              <div class="meal-group">
+                <div class="meal-header lunch">午餐</div>
+                <div id="meal-lunch" class="meal-list"></div>
+                <div class="meal-add-row">
+                  <button class="icon-btn pick-food-btn" data-meal="lunch" title="從食物庫挑選">
+                    <i data-lucide="book-open"></i>
+                  </button>
+                  <input type="text" id="lu-name" class="glass-input meal-input" placeholder="食物名稱">
+                  <input type="number" id="lu-kcal" class="glass-input kcal-input" placeholder="kcal">
+                  <button class="icon-btn add-btn" onclick="addMeal('lunch')"><i data-lucide="plus"></i></button>
+                </div>
+              </div>
+
+              <!-- 晚餐 -->
+              <div class="meal-group">
+                <div class="meal-header dinner">晚餐</div>
+                <div id="meal-dinner" class="meal-list"></div>
+                <div class="meal-add-row">
+                  <button class="icon-btn pick-food-btn" data-meal="dinner" title="從食物庫挑選">
+                    <i data-lucide="book-open"></i>
+                  </button>
+                  <input type="text" id="di-name" class="glass-input meal-input" placeholder="食物名稱">
+                  <input type="number" id="di-kcal" class="glass-input kcal-input" placeholder="kcal">
+                  <button class="icon-btn add-btn" onclick="addMeal('dinner')"><i data-lucide="plus"></i></button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 右欄：計算結果與儲存 -->
+          <div class="daily-right">
+            <div class="glass-card result-card">
+              <div class="card-title">
+                <span><i data-lucide="flame"></i> 卡路里計算</span>
+              </div>
+
+              <div class="calc-grid">
+                <div class="calc-item">
+                  <span class="calc-label">基礎代謝 (BMR)</span>
+                  <input type="number" id="bmr-input" class="glass-input small-input">
+                </div>
+                <div class="calc-item">
+                  <span class="calc-label">運動消耗 (kcal)</span>
+                  <input type="number" id="exercise-kcal" class="glass-input small-input" value="0">
+                </div>
+                <div class="divider"></div>
+                <div class="calc-item">
+                  <span class="calc-label">總消耗</span>
+                  <span class="calc-value" id="disp-total-burned">0 kcal</span>
+                </div>
+                <div class="calc-item">
+                  <span class="calc-label">總攝取</span>
+                  <span class="calc-value" id="disp-consumed">0 kcal</span>
+                </div>
+                <div class="calc-item highlight-row">
+                  <span class="calc-label">熱量赤字</span>
+                  <span class="calc-value" id="disp-deficit">0 kcal</span>
+                </div>
+                <div class="calc-item highlight-row">
+                  <span class="calc-label">預估減脂</span>
+                  <span class="calc-value" id="disp-fat">0 kg</span>
+                </div>
+                <div class="divider"></div>
+                <div class="calc-item">
+                  <span class="calc-label">今日體重 (kg)</span>
+                  <input type="number" id="record-weight" step="0.1" class="glass-input small-input" placeholder="如 70.5">
+                </div>
+                <div class="calc-item" style="flex-direction: column; align-items: flex-start; gap: 8px;">
+                  <span class="calc-label">備註筆記</span>
+                  <input type="text" id="record-notes" class="glass-input full-input" placeholder="今天有什麼心得？">
+                </div>
+              </div>
+
+              <button class="primary-btn save-btn" id="save-record-btn">
+                <i data-lucide="save"></i> 儲存記錄
+              </button>
+              <div id="save-msg" class="msg-hint"></div>
+            </div>
+
+            <!-- 週摘要小卡 -->
+            <div class="glass-card week-summary-card">
+              <div class="card-title"><i data-lucide="trending-down"></i> 本週成效</div>
+              <div class="week-summary-stats">
+                <div class="ws-stat">
+                  <span class="ws-label">本週赤字</span>
+                  <span class="ws-val" id="week-total-deficit">0 kcal</span>
+                </div>
+                <div class="ws-stat">
+                  <span class="ws-label">預估減脂</span>
+                  <span class="ws-val" id="week-total-fat">0 kg</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View: 儀表板 -->
+      <section id="view-dashboard" class="view-section">
+        <div class="dashboard-header">
+          <h2>儀表板</h2>
+          <p>您長期努力的成果追蹤</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="glass-card stat-box">
+            <i data-lucide="calendar-check" class="stat-icon"></i>
+            <div class="stat-content">
+              <span class="stat-title">記錄天數</span>
+              <span class="stat-val" id="s-days">0</span>
+            </div>
+          </div>
+          <div class="glass-card stat-box">
+            <i data-lucide="activity" class="stat-icon"></i>
+            <div class="stat-content">
+              <span class="stat-title">體重變化</span>
+              <span class="stat-val" id="s-change">0 kg</span>
+            </div>
+          </div>
+          <div class="glass-card stat-box">
+            <i data-lucide="flame" class="stat-icon"></i>
+            <div class="stat-content">
+              <span class="stat-title">累積赤字</span>
+              <span class="stat-val" id="s-deficit">0</span>
+            </div>
+          </div>
+          <div class="glass-card stat-box">
+            <i data-lucide="trending-down" class="stat-icon"></i>
+            <div class="stat-content">
+              <span class="stat-title">減脂估算</span>
+              <span class="stat-val" id="s-fat">0 kg</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card chart-card">
+          <div class="card-title">體重趨勢</div>
+          <div id="weight-chart-wrap" class="chart-wrap">
+            <!-- 這裡用 SVG 畫圖表 -->
+          </div>
+        </div>
+
+        <div class="glass-card records-card">
+          <div class="card-title">歷史紀錄</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>碳循環</th>
+                  <th>運動</th>
+                  <th>總消耗</th>
+                  <th>總攝取</th>
+                  <th>熱量赤字</th>
+                  <th>減脂估算</th>
+                  <th>體重</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="records-tbody">
+                <!-- Data goes here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View: 食物庫 -->
+      <section id="view-foods" class="view-section">
+        <div class="dashboard-header">
+          <h2>自訂食物庫</h2>
+          <p>儲存常用的餐點熱量，方便日後快速輸入</p>
+        </div>
+
+        <div class="glass-card add-food-card">
+          <div class="card-title"><i data-lucide="plus-circle"></i> 新增食物</div>
+          <div class="add-food-form">
+            <input type="text" id="new-food-name" class="glass-input" placeholder="食物名稱 (例如：排骨便當)">
+            <input type="number" id="new-food-kcal" class="glass-input" placeholder="熱量 (kcal)">
+            <button class="primary-btn" id="add-food-btn">新增</button>
+          </div>
+        </div>
+
+        <div class="glass-card foods-list-card">
+          <div class="card-title"><i data-lucide="list"></i> 食物清單</div>
+          <div class="search-food-row">
+            <input type="text" id="search-food-input" class="glass-input full-input" placeholder="搜尋食物...">
+          </div>
+          <div id="foods-container" class="foods-grid">
+            <!-- Food items will be rendered here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- View: 設定與備份 -->
+      <section id="view-settings" class="view-section">
+        <div class="dashboard-header">
+          <h2>系統設定與備份</h2>
+          <p>管理您的碳循環計畫及應用程式資料</p>
+        </div>
+
+        <div class="settings-grid">
+          <!-- 左側：碳循環計畫設定 -->
+          <div class="glass-card plan-settings-card">
+            <div class="card-title"><i data-lucide="calendar"></i> 每週碳循環計畫</div>
+            <div id="plan-settings-form" class="plan-settings-form">
+              <!-- 將透過 JS 產生 7 天的設定列 -->
+            </div>
+            <button class="primary-btn" id="save-plan-btn" style="margin-top: 20px;">
+              <i data-lucide="save"></i> 儲存計畫
+            </button>
+            <div id="plan-save-msg" class="msg-hint"></div>
+          </div>
+
+          </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal: 食物選擇器 -->
+  <div class="modal-overlay" id="food-modal">
+    <div class="modal-panel glass-card">
+      <div class="modal-header">
+        <h3>從食物庫挑選</h3>
+        <button class="icon-btn close-modal-btn">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <input type="text" id="modal-food-search" class="glass-input full-input" placeholder="搜尋食物名稱...">
+      <div class="modal-list" id="modal-food-list">
+        <!-- 內容由 JS 動態生成 -->
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
