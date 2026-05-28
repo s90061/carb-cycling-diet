@@ -198,7 +198,12 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    with HTTPServer(("0.0.0.0", PORT), Handler) as httpd:
+    import socketserver
+    
+    class ReuseAddrHTTPServer(HTTPServer):
+        allow_reuse_address = True
+    
+    with ReuseAddrHTTPServer(("0.0.0.0", PORT), Handler) as httpd:
         print(f"🍽️  Carbon Cycling API Server (共用 8082 資料) started on http://0.0.0.0:{PORT}")
         print(f"📁 Records: {RECORDS_FILE}")
         print(f"📁 Foods: {FOODS_FILE}")
