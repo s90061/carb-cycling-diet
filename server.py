@@ -11,7 +11,7 @@ import os
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse
 
-PORT = 8085
+PORT = 8086
 
 # 8082 的資料夾路徑
 BASE_DIR = "/home/s90061/.hermes/carb_cycling_server"
