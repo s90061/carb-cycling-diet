@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.bak
+*.new
+app_part1.js
+fix_app.py
+test_browser.py
+test_user_scenario.py
+CODEGRAPH_TEST_REPORT.md
+.codegraph/
+data/records.json
+data/foods.json
+data/diet_records.json
