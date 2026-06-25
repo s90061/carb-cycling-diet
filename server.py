@@ -1,27 +1,28 @@
 #!/usr/bin/env python3
 """
-Carbon Cycling Diet Tracker - API Server (共用 8082 資料)
-讀取 8082 的資料檔：
-- Records: /home/s90061/.hermes/carbon_diet_data/diet_records.json
-- Foods: /home/s90061/.hermes/carbon_diet_server/foods.json
-- Settings: /home/s90061/.hermes/carbon_diet_server/default_settings.json
+Carbon Cycling Diet Tracker - API Server
+Zero-dependency Python stdlib HTTP server with JSON file storage.
+
+Usage:
+  python3 server.py           # Start on port 8085
+  PORT=3000 python3 server.py # Custom port
 """
 import json
 import os
+import sys
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse
 
-PORT = 8085
+# Resolve paths relative to this script's directory
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = SCRIPT_DIR           # Frontend static files
+DATA_DIR = os.path.join(SCRIPT_DIR, "data")
 
-# 8082 的資料夾路徑
-BASE_DIR = "/home/s90061/.hermes/carb_cycling_server"
-DATA_DIR = "/home/s90061/.hermes/carbon_diet_server"
-CARBON_DATA_DIR = "/home/s90061/.hermes/carbon_diet_data"
+PORT = int(os.environ.get("PORT", 8085))
 
-# 8082 的檔案路徑
-RECORDS_FILE = os.path.join(CARBON_DATA_DIR, "diet_records.json")
+RECORDS_FILE = os.path.join(DATA_DIR, "records.json")
 FOODS_FILE = os.path.join(DATA_DIR, "foods.json")
-SETTINGS_FILE = os.path.join(DATA_DIR, "default_settings.json")
+SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
 THEME_FILE = os.path.join(DATA_DIR, "theme.json")
 
 # Default settings (與 8082 相同結構)
@@ -68,8 +69,16 @@ def get_settings():
     return s
 
 def init_files():
-    # 8082 已有所有檔案，不需要初始化
-    pass
+    """Auto-create data directory and seed empty files on first run."""
+    os.makedirs(DATA_DIR, exist_ok=True)
+    if not os.path.exists(RECORDS_FILE):
+        write_json(RECORDS_FILE, [])
+    if not os.path.exists(FOODS_FILE):
+        write_json(FOODS_FILE, [])
+    if not os.path.exists(SETTINGS_FILE):
+        write_json(SETTINGS_FILE, DEFAULT_SETTINGS)
+    if not os.path.exists(THEME_FILE):
+        write_json(THEME_FILE, "dark")
 
 init_files()
 
@@ -204,10 +213,8 @@ if __name__ == "__main__":
         allow_reuse_address = True
     
     with ReuseAddrHTTPServer(("0.0.0.0", PORT), Handler) as httpd:
-        print(f"🍽️  Carbon Cycling API Server (共用 8082 資料) started on http://0.0.0.0:{PORT}")
-        print(f"📁 Records: {RECORDS_FILE}")
-        print(f"📁 Foods: {FOODS_FILE}")
-        print(f"📁 Settings: {SETTINGS_FILE}")
+        print(f"🍽️  Carbon Cycling Diet Server started on http://0.0.0.0:{PORT}")
+        print(f"📁 Data directory: {DATA_DIR}")
         print("Press Ctrl+C to stop.")
         try:
             httpd.serve_forever()

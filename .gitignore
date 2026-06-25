@@ -10,4 +10,3 @@ CODEGRAPH_TEST_REPORT.md
 .codegraph/
 data/records.json
 data/foods.json
-data/diet_records.json
